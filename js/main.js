@@ -1,11 +1,6 @@
 /* TuningOne — main script */
 
-function closeCard(e, btn) {
-  e.preventDefault();
-  var card = btn.closest('.card');
-  var id = card.id.replace('card-', '');
-  toggleCard(e, parseInt(id));
-}
+
 
 
 // Count-up for About section mini-stats
@@ -109,34 +104,7 @@ function closeMenu() {
   document.getElementById('header').classList.remove('menu-open');
 }
 
-// ── Card expand/collapse ──
-function toggleCard(e, idx) {
-  e.preventDefault();
-  var card = document.getElementById('card-' + idx);
-  var expand = document.getElementById('expand-' + idx);
-  var learnText = card.querySelector('.learn-text');
-  var learnArrow = card.querySelector('.learn-arrow');
-  var isOpen = expand.classList.contains('open');
 
-  // Close all others first
-  document.querySelectorAll('.card-expand.open').forEach(function(el) {
-    el.classList.remove('open');
-  });
-  document.querySelectorAll('.card.expanded').forEach(function(el) {
-    el.classList.remove('expanded');
-    el.querySelector('.learn-text').textContent = 'Научи повече';
-    el.querySelector('.learn-arrow').textContent = '→';
-  });
-
-  if (!isOpen) {
-    expand.classList.add('open');
-    card.classList.add('expanded');
-    // card is now open, X shown on image
-    setTimeout(function() {
-      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }, 100);
-  }
-}
 
 // Gallery
 var galleryImages = ["assets/images/hero/hero-audi-rs5-1200.jpg","assets/images/gallery/gallery-01.jpg","assets/images/services/ppf-protection.jpg","assets/images/services/detail-wrapping.jpg","assets/images/services/headlight-film.jpg"];
@@ -327,3 +295,110 @@ function sendAiChatMessage(e) {
 // Footer year
 var yearEl = document.getElementById("year");
 if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+// ── Service details modal ──
+// Content comes from each card's hidden .card-expand block in index.html.
+var currentService = null;
+
+function buildServiceModal() {
+  var m = document.createElement('div');
+  m.className = 'svc-modal';
+  m.id = 'svcModal';
+  m.innerHTML =
+    '<div class="svc-box" role="dialog" aria-modal="true" aria-labelledby="svcTitle">' +
+      '<button type="button" class="svc-close" aria-label="Затвори">✕</button>' +
+      '<div class="svc-media"><img id="svcImg" alt=""></div>' +
+      '<div class="svc-content">' +
+        '<span class="svc-kicker">Услуга</span>' +
+        '<h3 id="svcTitle"></h3>' +
+        '<p class="svc-lead" id="svcLead"></p>' +
+        '<p class="svc-desc" id="svcDesc"></p>' +
+        '<ul class="svc-list" id="svcList"></ul>' +
+        '<div class="svc-footer">' +
+          '<div class="svc-price"><span>Цена</span><strong id="svcPrice"></strong></div>' +
+          '<button type="button" class="svc-cta" id="svcCta">Поискай оферта →</button>' +
+        '</div>' +
+        '<div class="svc-nav">' +
+          '<button type="button" id="svcPrev">← Предишна</button>' +
+          '<button type="button" id="svcNext">Следваща →</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(m);
+  m.addEventListener('click', function(e) { if (e.target === m) closeServiceModal(); });
+  m.querySelector('.svc-close').onclick = closeServiceModal;
+  document.getElementById('svcPrev').onclick = function() { stepService(-1); };
+  document.getElementById('svcNext').onclick = function() { stepService(1); };
+  document.getElementById('svcCta').onclick = function() {
+    var name = document.getElementById('svcTitle').textContent;
+    closeServiceModal();
+    openOrderModal(name);
+  };
+  document.addEventListener('keydown', function(e) {
+    if (!m.classList.contains('open')) return;
+    if (e.key === 'Escape') closeServiceModal();
+    if (e.key === 'ArrowRight') stepService(1);
+    if (e.key === 'ArrowLeft') stepService(-1);
+  });
+  return m;
+}
+
+function serviceCards() {
+  return Array.prototype.slice.call(document.querySelectorAll('#services .card[id^="card-"]'));
+}
+
+function fillService(card) {
+  var exp = card.querySelector('.card-expand');
+  var img = card.querySelector('.card-img-wrap img');
+  var bigImg = exp && exp.querySelector('.expand-left img');
+  var desc = exp && exp.querySelector('.expand-right p');
+  var price = exp && exp.querySelector('.expand-right span');
+  var items = exp ? exp.querySelectorAll('.expand-right li') : [];
+
+  var el = document.getElementById('svcImg');
+  el.src = (bigImg || img).getAttribute('src');
+  el.alt = card.querySelector('h3').textContent;
+  document.getElementById('svcTitle').textContent = card.querySelector('h3').textContent;
+  document.getElementById('svcLead').textContent = card.querySelector('.card-body p').textContent;
+  document.getElementById('svcDesc').textContent = desc ? desc.textContent : '';
+  var list = document.getElementById('svcList');
+  list.innerHTML = '';
+  Array.prototype.forEach.call(items, function(li) {
+    var n = document.createElement('li');
+    n.textContent = li.textContent;
+    list.appendChild(n);
+  });
+  var p = document.getElementById('svcPrice');
+  p.textContent = price ? price.textContent : 'по запитване';
+  currentService = card;
+  document.querySelector('#svcModal .svc-content').scrollTop = 0;
+}
+
+function stepService(dir) {
+  var cards = serviceCards();
+  var i = cards.indexOf(currentService);
+  var next = cards[(i + dir + cards.length) % cards.length];
+  var box = document.querySelector('#svcModal .svc-box');
+  box.classList.add('swap');
+  setTimeout(function() { fillService(next); box.classList.remove('swap'); }, 160);
+}
+
+function toggleCard(e, idx) {
+  if (e) e.preventDefault();
+  var m = document.getElementById('svcModal') || buildServiceModal();
+  fillService(document.getElementById('card-' + idx));
+  m.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(function() { m.querySelector('.svc-close').focus({ preventScroll: true }); }, 50);
+}
+
+function closeServiceModal() {
+  var m = document.getElementById('svcModal');
+  if (!m) return;
+  m.classList.remove('open');
+  document.body.style.overflow = '';
+  if (currentService) {
+    var link = currentService.querySelector('.learn-more');
+    if (link) link.focus({ preventScroll: true });
+  }
+}
