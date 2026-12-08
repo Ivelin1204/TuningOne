@@ -6,6 +6,7 @@
 
 ```
 ├── index.html              # Основна страница
+├── cookies.html            # Политика за бисквитките
 ├── css/
 │   └── style.css           # Стилове
 ├── js/
@@ -28,6 +29,18 @@ npx serve .
 ```
 
 Backend-ът за AI чата е описан в [`server/README.md`](server/README.md). Адресът му се задава в `AI_BACKEND_URL` в `js/main.js`.
+
+## Бисквитки
+
+`js/cookies.js` показва банер за съгласие и пази избора в `localStorage` (`tuningone-consent`).
+Ако добавиш Google Analytics или Facebook Pixel, зареди ги само след съгласие:
+
+```js
+onConsent('analytics', function () { /* Google Analytics */ });
+onConsent('marketing', function () { /* Facebook Pixel */ });
+```
+
+След това добави новите бисквитки в таблицата в `cookies.html`.
 
 ## След промяна в CSS или JS
 

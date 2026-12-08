@@ -18,6 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <link rel="stylesheet" href="css/style.css?v=e9faa34e">
+<link rel="stylesheet" href="css/cookies.css?v=e660ac18">
 </head>
 <body>
 
@@ -376,11 +377,16 @@
     </div>
     <div class="footer-bottom">
       <p>© 2024–<span id="year">2026</span> TuningOne. Всички права запазени.</p>
+      <div class="footer-legal">
+        <a href="cookies.html">Политика за бисквитките</a>
+        <button type="button" onclick="openCookieSettings()">Настройки на бисквитките</button>
+      </div>
     </div>
   </div>
 </footer>
 
 <script src="js/main.js?v=e9faa34e"></script>
+<script src="js/cookies.js?v=e660ac18"></script>
 
 <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Нагоре">
   <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
