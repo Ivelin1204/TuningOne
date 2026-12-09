@@ -30,6 +30,13 @@ npx serve .
 
 Backend-ът за AI чата е описан в [`server/README.md`](server/README.md). Адресът му се задава в `AI_BACKEND_URL` в `js/main.js`.
 
+## Плавен скрол
+
+`js/smooth-scroll.js` включва [Lenis](https://github.com/darkroomengineering/lenis) (зарежда се от jsDelivr, версия 1.3.27).
+Колелцето на мишката плъзга страницата плавно, а връзките към секции, стрелката надолу и „Нагоре“ използват `smoothScrollTo()`.
+Прозорците, формата, AI чатът и бисквитките скролват нормално вътре в себе си (списъкът е в `OWN_SCROLL`).
+При включено „намалено движение“ Lenis не се стартира.
+
 ## Бисквитки
 
 `js/cookies.js` показва банер за съгласие и пази избора в `localStorage` (`tuningone-consent`).

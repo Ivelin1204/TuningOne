@@ -848,3 +848,6 @@ nav a:hover::after, nav a.active::after { transform: translateX(-50%) scale(1); 
   .svc-cta { width: 100%; padding: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { .svc-modal, .svc-box { transition: none; } }
+
+/* Lenis smooth scroll — native smooth-scroll would fight it */
+html.lenis, html.lenis body { scroll-behavior: auto !important; }
